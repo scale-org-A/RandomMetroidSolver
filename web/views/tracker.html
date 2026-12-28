@@ -1,0 +1,873 @@
+{{extend 'layout.html'}}
+
+{{include 'solver_web/t_includes.html'}}
+
+<title>Super Metroid VARIA Randomizer Tracker</title>
+
+<style>
+{{include 'solver_web/t_style.html'}}
+
+.switchInventory {
+    line-height: 0;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+    width: 2.5%;
+    height: 5%;
+    top: 5.2%;
+    left: 1.5%;
+}
+.switchMap {
+    line-height: 0;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+    width: 2.5%;
+    height: 5%;
+    top: 0%;
+    left: 18.75%;
+}
+.help {
+    line-height: 0;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+    width: 2.5%;
+    height: 5%;
+    top: 0%;
+    left: 2.75%;
+}
+.titleItem {
+    line-height: 0;
+    position: absolute;
+    z-index: 2;
+    width: 10%;
+    height: 3.75%;
+    top: 6%;
+    left: 6%;
+    color: #ffffff;
+    font-size: 1.25vw;
+    font-weight: bold;
+}
+.startItem {
+    line-height: 0;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+    width: 2.5%;
+    height: 5%;
+    top: 5.2%;
+    left: 10.5%;
+}
+.repeatItem {
+    line-height: 0;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+    width: 2.5%;
+    height: 5%;
+    top: 5.2%;
+    left: 13.25%;
+}
+.binItem {
+    line-height: 0;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+    width: 2.5%;
+    height: 5%;
+    top: 5.2%;
+    left: 16%;
+}
+
+.auto-tracker {
+    right: 0.5rem;
+    position: absolute;
+    top: 0;
+    z-index: 50;
+}
+body[data-item-tracker-position="top-right"] .auto-tracker {
+    left: 0.5rem;
+    right: unset;
+    top: 3rem;
+}
+body[data-item-tracker-position="top-right"] .auto-tracker__contents > * {
+    order: 2;
+}
+body[data-item-tracker-position="top-right"] #logAutoTracker {
+    order: 1;
+}
+.auto-tracker__contents {
+    display: flex;
+    gap: 0.25vw;
+}
+#titleAutoTracker {
+    color: #ffffff;
+    font-size: 1vw;
+    font-weight: bold;
+    text-align: center;
+}
+#startStopAutoTracker {
+    cursor: pointer;
+    width: 1vw;
+}
+#statusAutoTracker {
+    width: 1vw;
+}
+#helpAutoTracker {
+    cursor: pointer;
+    width: 1vw;
+}
+#logAutoTracker {
+    background-color: #a7a7a7;
+    color: black;
+    width: 12vw;
+    height: 8vh;
+    resize: none;
+    font-size: 0.5vw;
+    overflow-y: scroll;
+}
+</style>
+{{ response.write(client_files['css'], escape=False) }}
+
+<script type="text/javascript">
+var globalPlando = false;
+
+function initCurMode() {
+  document.getElementById("mode").value = "seedless";
+  mode = "seedless";
+}
+
+{{include 'solver_web/t_js.html'}}
+
+//-----------------------------------------------------------
+// TUTORIAL
+
+function startTheTour(step=-1) {
+  // the tour tutorial
+  var tour = new Tour({
+    storage: false,
+    onShow: () => document.body.classList.add('-tour-open'),
+    onHide: () => document.body.classList.remove('-tour-open'),
+    steps: [{
+      element: "#welcomeHelp",
+      title: "VARIA Areas/Bosses/Items/Doors Tracker",
+      content: "<h2 class=\"center\">Welcome to the VARIA Areas/Bosses/Items/Doors Tracker</h2><h4>Areas/Bosses Tracker</h4>\
+<p>The Areas and Bosses Tracker allows you to track the connections between the areas and bosses portals.<br/>To use it, click on a portal <i class=\"sm-portal\" />, it'll highlight it, then click on a second portal, it'll draw a line between the two portals with a random color.<br/>\
+You can delete all portals or undo the last portal placed by clicking on the <span class=\"btn -primary\"><i class=\"sm-portal\" /></span> menu. Depending on the area rando and boss rando settings, portals may be locked <i class=\"sm-portal -lock\" />. \
+Only the locations of connected areas/bosses are computed by the Items Tracker (as such if the ROM is not Areas/Bosses randomized the vanilla transitions will be automatically added).<br/>\
+There's three portal types that you can't mix: Area portals: <i class=\"sm-portal\" />, Boss portals: <i class=\"sm-portal -boss\" />, Escape portals: <i class=\"sm-portal -escape\" /> (active only in Area Plandomizer).<br/>\
+The left Sand Hall door <i class=\"sm-portal -sand\" /> exits to below Botwoon Energy Tank room <i class=\"sm-portal -sand\" data-content=\"A\"/> when area randomization is active (the blue door in West Sand Hall Tunnel has been greyed), it defaults to vanilla output otherwise <i class=\"sm-portal -sand\" data-content=\"V\" />.</p>\
+<h4>Items Tracker</h4>\
+<p>The Items Tracker allows you to use the Solver in interactive mode.<br/>To use it, click on the <span class=\"btn -primary\"><i class=\"fa fa-play\" /></span> button to upload your ROM and choose your preset (like on the Solver page).<br/>Then the available locations will be displayed on the map, click on a location after you've collected the item of the location in the game, it'll update the next available locations.<br/>\
+The color of the icon on the available locations matchs the difficulty to reach the location:</p>\
+<div class=\"popover-row\"> \
+<div><i class=\"sm-item -empty smva-difficulty -difficulty-easy\" /> easy</div>\
+<div><i class=\"sm-item -empty smva-difficulty -difficulty-medium\" /> medium</div>\
+<div><i class=\"sm-item -empty smva-difficulty -difficulty-hard\" /> hard</div>\
+<div><i class=\"sm-item -empty smva-difficulty -difficulty-harder\" /> very hard</div>\
+<div><i class=\"sm-item -empty smva-difficulty -difficulty-hardcore\" /> hardcore</div>\
+<div><i class=\"sm-item -empty smva-difficulty -difficulty-mania\" /> mania</div>\
+<div><i class=\"sm-item -empty smva-difficulty -difficulty-break\" /> sequence break</div>\
+</div> \
+You can uncollect the item at a location by clicking on the location again.<br/>\
+When you can't comeback to your current position from a location a question mark will be displayed on it. At that location you may find an item allowing you to comeback but it's not guaranteed, so saving before is advised.<br/>\
+The locations not available are displayed with the Sequence Break icon, allowing you to collect them when you sequence break.<br/>When a location has been visited its icon displays the collected item: <i class=\"sm-item -gravity-suit smva-difficulty -difficulty-easy\" alt=\"Visited\" style=\"font-size: 32px\" /> or this if no item was found: <i class=\"sm-item -nothing smva-difficulty -difficulty-easy\" alt=\"Visited\" style=\"font-size: 32px\" />, one color for each difficulty.<br/>\
+The locations availability are computed from the current access point which is displayed with this icon: <i class=\"smv-gps -visible -inline\" alt=\"last access point\" style=\"font-size: 32px\" />\
+<p>When overing the mouse cursor on an available location a tooltip is displayed with the location's name, the techniques and items used to access it from the current access point.<br/>\
+The second green GPS icon displayed when overing on a location is the location's nearest access point, after collecting the item at the location the current access point will be updated to it.<br/>\
+After the location has been visited only the collected item is displayed.</p>\
+<h4>Doors Tracker</h4>\
+<p>Colored doors are displayed on the map. If the seed is doors colors randomized then doors are initially white, you have to click on them to reveal their color to allow the tracker to traverse them. If the seed is not doors colors randomized then doors can't be clicked.</p>\
+<h4>Touch screen tablette mode</h4>\
+<p>You can use the tracker on your touch screen tablette without a ROM file, aka seed less mode, to start using it leave the \"Randomized Super Metroid ROM\" input empty after clicking on the <span class=\"btn -primary\"><i class=\"fa fa-play\" /></span> button.<br/>\
+You can choose the start location to match the seed you're playing.<br/>\
+Clicking on a location will set the Nothing item on it. To tell the tracker which item you collected in-game click on the inventory screen: +/- buttons and directly on items<br/><img src=\"/solver/static/client/icons/images/inventory/background.png\"><br/>\
+By default all the vanilla transitions are loaded, you can delete them with the <img src=\"/solver/static/images/ui/bin.svg\" alt=\"Remove all\" style=\"width: 32px\"> button.</p>\
+<h4>Race protected seeds</h4>\
+You can load a race protected seed in the tracker, it'll use it to know if the seed has area/boss randomization, its patches, ... Then the tracker switchs to seedless mode to let you manage the inventory.\
+<h4>Auto Save</h4>\
+<p>The tracker features an auto save functionnality, so you can do your seed in multiple seatings.</p>\
+<h4>Thanks to</h4>\
+<p><ul>\
+<li>Tracker module by Chrisc</li>\
+<li>Animated location icons by Djlo</li>\
+<li>Map background by <a href='http://www.nordub.ca/Maps/SuperMetroid.png' target=\"_blank\">Nordub</a></li>\
+<li>Action icons from <a href='https://dryicons.com/icon-packs/stylistica-icons-set' target=\"_blank\">Dryicons</a></li>\
+</ul></p>"
+    }, {
+      element: "#helpAutoTracker",
+      title: "VARIA Areas/Bosses/Items/Doors Auto-Tracker",
+      placement: "auto left",
+      content: "VARIA Tracker can now be used with auto tracking.\
+<h4>Overview</h4>\
+Use the VARIA Auto-Tracker to automatically track Areas/Boss transitions, Items collected and Doors colors as you play the seed.\
+<h4>Installation</h4>\
+Install QUsb2snes on your computer and configure your sd2snes/snes mini/emulator by following its documentation: <a href=\"https://skarsnik.github.io/QUsb2snes/\" target=\"_blank\">QUsb2snes installation</a>\
+<h4>Usage</h4>\
+<p>Load your VARIA seed in your sd2snes/SNES Classic/emulator, start QUsb2snes, load the seed into the Tracker like usual then click on the <img src=\"/solver/static/images/ui/play.svg\" alt=\"Start\" style=\"width: 32px\"> button in the upper right Auto-Tracker part.</p>\
+<p><b>Warning:</b> You have to use the same seed in the Tracker and in your sd2snes/SNES Classic/emulator.</p>\
+<p><b>Note:</b> When the Auto Tracker is active the usual Tracker elements are deactivated (locations, portals, doors, UI button), the Auto Tracker manages everything.</p>\
+<p>When you're done click on the shutdown button <img src=\"/solver/static/images/ui/shut_down.svg\" alt=\"Shutdown\" style=\"width: 32px\"> to stop the Auto-Tracker.</p>\
+<h4>SNES Classic</h4>\
+<p>You can press start+select+L+R for a few seconds to reset the game, it won't stop the Auto-Tracker.<br/>When accessing the SNES Classic menu the Auto-Tracker will stop, it'll try to reconnect automatically for 30 seconds.</p>"
+    }, {
+      element: "#helpItemTracker",
+      title: "VARIA Item Tracker",
+      placement: "auto right",
+      content: () => $tracker.$refs.help_item_tracker.$el.outerHTML
+    }]
+  });
+
+  // Initialize the tour
+  tour.init();
+
+  if (typeof step === "object") {
+    // step is an event, not a number. Get ID from parent element
+    let parent = event.target.parentNode
+    step = parent.id
+    while (!step) {
+        parent = parent.previousElementSibling
+        step = parent.id
+    }
+  }
+  if (typeof step === 'string') {
+    step = tour._options.steps.findIndex((tour_step) => tour_step.element === `#${step}`)
+  }
+  window.theTour = tour
+  // Start the tour
+  if(step != -1) {
+    tour.goTo(step);
+  }
+  tour.start();
+}
+
+var debug = false;
+function onloadHook() {
+}
+
+var inventory = "menu";
+function switchStreamingInventory() {
+    // prevent when seedless mode
+    if(loaded == false || init == false || mode == "seedless" || mode == "race") {
+        return;
+    }
+    var menu = document.getElementById("inventory_screen")
+    var streaming = document.getElementById("inventory_streaming")
+    if(inventory == "menu") {
+        inventory = "streaming";
+        menu.style.display = "none";
+        streaming.style.display = "block";
+    } else {
+        inventory = "menu";
+        menu.style.display = "block";
+        streaming.style.display = "none";
+    }
+}
+
+function switchLines() {
+    // loop on leader lines and remove/create them
+    currentLines = [];
+    for(var startPoint in lines) {
+        var endPoint = lines[startPoint];
+        removeLine(startPoint, endPoint);
+        currentLines.push([startPoint, endPoint]);
+    }
+
+    for(var i=0; i < currentLines.length; i++) {
+        var startPoint = currentLines[i][0];
+        var endPoint = currentLines[i][1];
+        addLine(startPoint, endPoint);
+    }
+}
+
+// aps grapharea
+var apsGraphArea = { {{
+    response.write(", ".join(["'{}': '{}'".format(str(ap), str(grapharea)) for ap, grapharea in apsGraphArea.items()]), escape=False)
+}} };
+
+// for rooms with multiple APs
+var multipleAPs = 'MULTI';
+
+// rooms positions on the map
+var rooms = {};
+
+rooms['vanilla'] = {
+    '91f8': {'name': 'Landing Site', 'left': 16, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '92b3': {'name': 'Gauntlet Entrance', 'left': 11, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '92fd': {'name': 'Parlor and Alcatraz', 'left': 11, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '93aa': {'name': 'Crateria Power Bomb Room', 'left': 25, 'top': 1, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '93d5': {'name': '[Parlor Save Room]', 'left': 11, 'top': 6, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '93fe': {'name': 'West Ocean', 'graphArea': 'WreckedShip', 'nearestAP': 'westOceanLeft', 'left': 0, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '9461': {'name': 'Bowling Alley Path', 'left': 10, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '948c': {'name': 'Crateria Keyhunter Room', 'graphArea': 'Crateria', 'nearestAP': 'keyhunterRoomBottom', 'left': 26, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '94cc': {'name': '[Elevator to Maridia]', 'left': 16, 'top': 1, 'vanillaArea': 'Crateria', 'variaArea': 'EastMaridia'},
+    '94fd': {'name': 'East Ocean', 'left': 18, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '9552': {'name': 'Forgotten Highway Kago Room', 'left': 25, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '957d': {'name': 'Crab Maze', 'graphArea': 'WreckedShip', 'nearestAP': 'crabMazeLeft', 'left': 22, 'top': 8, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '95a8': {'name': '[Crab Maze to Elevator]', 'graphArea': 'EastMaridia', 'nearestAP': 'leCoudeRight', 'left': 16, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'EastMaridia'},
+    '95d4': {'name': 'Crateria Tube', 'left': 25, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '95ff': {'name': 'The Moat', 'graphArea': 'Crateria', 'nearestAP': 'moatRight', 'left': 29, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '962a': {'name': '[Elevator to Red Brinstar]', 'graphArea': 'RedBrinstar', 'nearestAP': 'redBrinstarElevator', 'left': 14, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'RedBrinstar'},
+    '965b': {'name': 'Gauntlet Energy Tank Room', 'left': 5, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '968f': {'name': '[West Ocean Geemer Corridor]', 'left': 12, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '96ba': {'name': 'Climb', 'left': 11, 'top': 9, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '975c': {'name': 'Pit Room [Old Mother Brain Room]', 'left': 13, 'top': 17, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '97b5': {'name': '[Elevator to Blue Brinstar]', 'left': 16, 'top': 17, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9804': {'name': 'Bomb Torizo Room', 'left': 18, 'top': 6, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9879': {'name': 'Flyway', 'left': 15, 'top': 6, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '98e2': {'name': 'Pre-Map Flyway', 'left': 13, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '990d': {'name': 'Terminator Room', 'left': 5, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9938': {'name': '[Elevator to Green Brinstar]', 'graphArea': 'GreenPinkBrinstar', 'nearestAP': 'greenBrinstarElevator', 'left': 4, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'GreenBrinstar'},
+    '9969': {'name': 'Lower Mushrooms', 'graphArea': 'Crateria', 'nearestAP': 'lowerMushroomsLeft', 'left': 0, 'top': 8, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9994': {'name': 'Crateria Map Room', 'left': 16, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '99bd': {'name': 'Green Pirates Shaft', 'graphArea': 'Crateria', 'nearestAP': 'greenPiratesShaftBottomRight', 'left': 4, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '99f9': {'name': 'Crateria Super Room', 'left': 14, 'top': 9, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9a44': {'name': 'Final Missile Bombway', 'left': 10, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9a90': {'name': 'The Final Missile', 'left': 9, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9ad9': {'name': 'Green Brinstar Main Shaft [etecoon room]', 'left': 4, 'top': 2, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9b5b': {'name': 'Spore Spawn Super Room', 'left': 18, 'top': 3, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9b9d': {'name': 'Brinstar Pre-Map Room', 'left': 1, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9bc8': {'name': 'Early Supers Room', 'left': 5, 'top': 5, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c07': {'name': 'Brinstar Reserve Tank Room', 'left': 8, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c35': {'name': 'Brinstar Map Room', 'left': 0, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c5e': {'name': 'Green Brinstar Fireflea Room', 'left': 1, 'top': 8, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c89': {'name': '[Green Brinstar Missile Station]', 'left': 0, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9cb3': {'name': 'Dachora Room', 'left': 5, 'top': 8, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9d19': {'name': 'Big Pink', 'left': 10, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9d9c': {'name': 'Spore Spawn Keyhunter Room', 'left': 14, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9dc7': {'name': 'Spore Spawn Room', 'left': 17, 'top': 3, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9e11': {'name': 'Pink Brinstar Power Bomb Room', 'left': 10, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9e52': {'name': 'Green Hill Zone', 'graphArea': 'GreenPinkBrinstar', 'nearestAP': 'greenHillZoneTopRight', 'left': 14, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9e9f': {'name': 'Morph Ball Room', 'graphArea': 'Crateria', 'nearestAP': 'morphBallRoomLeft', 'left': 11, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    '9f11': {'name': 'Construction Zone', 'left': 19, 'top': 29, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    '9f64': {'name': 'Blue Brinstar Energy Tank Room', 'left': 20, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    '9fba': {'name': 'Noob Bridge', 'graphArea': 'GreenPinkBrinstar', 'nearestAP': 'noobBridgeRight', 'left': 22, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9fe5': {'name': 'Green Brinstar Beetom Room', 'left': 3, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a011': {'name': 'Etecoon Energy Tank Room', 'left': 1, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a051': {'name': 'Etecoon Super Room', 'left': 0, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a07b': {'name': '[Dachora Room Energy Charge Station]', 'left': 4, 'top': 14, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a0a4': {'name': 'Spore Spawn Farming Room', 'left': 15, 'top': 11, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a0d2': {'name': 'Waterway Energy Tank Room', 'left': 3, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a107': {'name': 'First Missile Room', 'left': 18, 'top': 30, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    'a130': {'name': 'Pink Brinstar Hopper Room', 'left': 14, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a15b': {'name': 'Hopper Energy Tank Room', 'left': 16, 'top': 10, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a184': {'name': '[Spore Spawn Save Room]', 'left': 10, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a1ad': {'name': 'Blue Brinstar Boulder Room', 'left': 20, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    'a1d8': {'name': 'Blue Brinstar Double Missile Room', 'left': 19, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    'a201': {'name': '[Green Brinstar Main Shaft Save Room]', 'left': 3, 'top': 7, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a22a': {'name': '[Etecoon Save Room]', 'left': 0, 'top': 13, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a253': {'name': 'Red Tower', 'graphArea': 'RedBrinstar', 'nearestAP': 'redTowerTopLeft', 'left': 10, 'top': 7, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a293': {'name': 'Red Brinstar Fireflea Room', 'left': 2, 'top': 13, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a2ce': {'name': 'X-Ray Scope Room', 'left': 0, 'top': 13, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a2f7': {'name': 'Hellway', 'left': 11, 'top': 7, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a322': {'name': 'Caterpillar Room', 'graphArea': 'RedBrinstar', 'nearestAP': 'caterpillarRoomTopRight', 'left': 14, 'top': 2, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a37c': {'name': 'Beta Power Bomb Room', 'left': 12, 'top': 5, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a3ae': {'name': 'Alpha Power Bomb Room', 'left': 11, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a3dd': {'name': 'Bat Room', 'left': 11, 'top': 16, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a408': {'name': 'Below Spazer', 'left': 13, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a447': {'name': 'Spazer Room', 'left': 15, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a471': {'name': 'Warehouse Zeela Room', 'graphArea': 'Kraid', 'nearestAP': 'warehouseZeelaRoomLeft', 'left': 1, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a4b1': {'name': 'Warehouse Energy Tank Room', 'left': 0, 'top': 1, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a4da': {'name': 'Warehouse Keyhunter Room', 'left': 2, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a521': {'name': 'Baby Kraid Room', 'left': 4, 'top': 1, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a56b': {'name': 'Kraid Eye Door Room', 'graphArea': 'Kraid', 'nearestAP': 'kraidRoomOut', 'left': 10, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a59f': {'name': 'Kraid Room', 'left': 0, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'Kraid'},
+    'a5ed': {'name': 'Statues Hallway', 'graphArea': 'Tourian', 'nearestAP': 'goldenFour', 'left': 4, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'Tourian'},
+    'a618': {'name': '[Red Tower Energy Charge Station]', 'left': 9, 'top': 16, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a641': {'name': '[Kraid Recharge Station]', 'left': 11, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a66a': {'name': 'Statues Room', 'left': 9, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'Tourian'},
+    'a6a1': {'name': 'Warehouse Entrance', 'graphArea': 'Norfair', 'nearestAP': 'MULTI', 'screens': [['warehouseEntranceLeft', 'warehouseEntranceRight', 'warehouseEntranceRight'], ['warehouseEntranceLeft', 'warehouseEntranceRight', 'warehouseEntranceRight']], 'left': 8, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'UpperNorfair'},
+    'a6e2': {'name': 'Varia Suit Room', 'left': 2, 'top': 1, 'vanillaArea': 'Brinstar', 'variaArea': 'Kraid'},
+    'a70b': {'name': '[Kraid Save Room]', 'left': 6, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a734': {'name': '[Caterpillar Save Room]', 'left': 15, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a75d': {'name': 'Ice Beam Acid Room', 'left': 2, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a788': {'name': 'Cathedral', 'left': 12, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a7b3': {'name': 'Cathedral Entrance', 'left': 9, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a7de': {'name': 'Business Center', 'left': 8, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a815': {'name': 'Ice Beam Gate Room', 'left': 1, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a865': {'name': 'Ice Beam Tutorial Room', 'left': 2, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a890': {'name': 'Ice Beam Room', 'left': 3, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a8b9': {'name': 'Ice Beam Snake Room', 'left': 1, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a8f8': {'name': 'Crumble Shaft', 'left': 0, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a923': {'name': 'Crocomire Speedway', 'graphArea': 'Norfair', 'nearestAP': 'crocomireSpeedwayBottom', 'left': 1, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a98d': {'name': 'Crocomire Room', 'graphArea': 'Crocomire', 'nearestAP': 'crocomireRoomTop', 'left': 9, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'a9e5': {'name': 'Hi Jump Boots Room', 'left': 5, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aa0e': {'name': 'Crocomire Escape', 'left': 9, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aa41': {'name': 'Hi Jump Energy Tank Room', 'left': 6, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aa82': {'name': 'Post Crocomire Farming Room', 'left': 7, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'aab5': {'name': '[Post Crocomire Save Room]', 'left': 9, 'top': 1, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'aade': {'name': 'Post Crocomire Power Bomb Room', 'left': 6, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab07': {'name': 'Post Crocomire Shaft', 'left': 7, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab3b': {'name': 'Post Crocomire Missile Room', 'left': 8, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab64': {'name': 'Grapple Tutorial Room 3', 'left': 4, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab8f': {'name': 'Post Crocomire Jump Room', 'left': 1, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'abd2': {'name': 'Grapple Tutorial Room 2', 'left': 3, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ac00': {'name': 'Grapple Tutorial Room 1', 'left': 1, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ac2b': {'name': 'Grapple Beam Room', 'left': 0, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ac5a': {'name': 'Norfair Reserve Tank Room', 'left': 16, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ac83': {'name': 'Green Bubbles Missile Room', 'left': 18, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'acb3': {'name': 'Bubble Mountain', 'left': 20, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'acf0': {'name': 'Speed Booster Hall', 'left': 23, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ad1b': {'name': 'Speed Booster Room', 'left': 35, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ad5e': {'name': 'Single Chamber', 'graphArea': 'Norfair', 'nearestAP': 'singleChamberTopRight', 'left': 22, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'adad': {'name': 'Double Chamber', 'left': 23, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'adde': {'name': 'Wave Beam Room', 'left': 27, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ae07': {'name': 'Spiky Platforms Tunnel', 'left': 23, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ae32': {'name': 'Volcano Room', 'left': 25, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ae74': {'name': 'Kronic Boost Room', 'graphArea': 'Norfair', 'nearestAP': 'kronicBoostRoomBottomLeft', 'left': 23, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aeb4': {'name': 'Magdollite Tunnel', 'left': 21, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aedf': {'name': 'Purple Shaft', 'left': 20, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'af14': {'name': 'Lava Dive Room', 'graphArea': 'LowerNorfair', 'nearestAP': 'lavaDiveRight', 'left': 7, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'af3f': {'name': '[Elevator to Lower Norfair]', 'left': 6, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'af72': {'name': 'Upper Norfair Farming Room', 'left': 18, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'afa3': {'name': 'Rising Tide', 'left': 15, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'afce': {'name': 'Acid Snakes Tunnel', 'left': 14, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'affb': {'name': 'Spiky Acid Snakes Tunnel', 'left': 19, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b026': {'name': '[Crocomire Recharge Room]', 'left': 18, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b051': {'name': 'Purple Farming Room', 'left': 21, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b07a': {'name': 'Bat Cave', 'left': 22, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b0b4': {'name': 'Norfair Map Room', 'left': 7, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b0dd': {'name': '[Bubble Mountain Save Room]', 'left': 19, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b106': {'name': 'Frog Speedway', 'left': 10, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b139': {'name': 'Red Pirate Shaft', 'left': 17, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b167': {'name': '[Business Center Save Room]', 'left': 9, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b192': {'name': '[Crocomire Save Room]', 'left': 14, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b1bb': {'name': '[Elevator Save Room]', 'left': 5, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b1e5': {'name': 'Acid Statue Room', 'left': 0, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b236': {'name': 'Main Hall', 'left': 2, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b283': {'name': 'Golden Torizo Room', 'left': 3, 'top': 12, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b2da': {'name': 'Fast Ripper Room', 'left': 6, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b305': {'name': '[Screw Attack Energy Charge Room]', 'left': 6, 'top': 12, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b32e': {'name': 'Ridley Room', 'left': 1, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Ridley'},
+    'b37a': {'name': 'Lower Norfair Farming Room', 'graphArea': 'LowerNorfair', 'nearestAP': 'ridleyRoomOut', 'left': 9, 'top': 13, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b3a5': {'name': 'Fast Pillars Setup Room', 'left': 10, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b40a': {'name': 'Mickey Mouse Room', 'left': 11, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b457': {'name': 'Pillar Room', 'left': 11, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b482': {'name': 'Plowerhouse Room', 'left': 12, 'top': 13, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b4ad': {'name': 'The Worst Room In The Game', 'left': 15, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b4e5': {'name': 'Amphitheatre', 'left': 16, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b510': {'name': 'Lower Norfair Spring Ball Maze Room', 'left': 18, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b55a': {'name': 'Lower Norfair Escape Power Bomb Room', 'left': 22, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b585': {'name': 'Red Keyhunter Shaft', 'left': 20, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b5d5': {'name': 'Wasteland', 'left': 17, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b62b': {'name': 'Metal Pirates Room', 'left': 15, 'top': 13, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b656': {'name': 'Three Muskateers Room', 'graphArea': 'LowerNorfair', 'nearestAP': 'threeMuskateersRoomLeft', 'left': 14, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b698': {'name': 'Ridley Tank Room', 'left': 0, 'top': 1, 'vanillaArea': 'Norfair', 'variaArea': 'Ridley'},
+    'b6c1': {'name': 'Screw Attack Room', 'left': 5, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b6ee': {'name': 'Lower Norfair Fireflea Room', 'left': 20, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b741': {'name': '[Red Keyhunter Shaft Save Room]', 'left': 21, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'c98e': {'name': 'Bowling Alley', 'left': 6, 'top': 1, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ca08': {'name': 'Wrecked Ship Entrance', 'left': 8, 'top': 4, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ca52': {'name': 'Attic', 'left': 8, 'top': 0, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'caae': {'name': 'Wrecked Ship East Missile Room', 'left': 15, 'top': 0, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'caf6': {'name': 'Wrecked Ship Main Shaft', 'left': 8, 'top': 1, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cb8b': {'name': 'Spiky Death Room', 'left': 15, 'top': 5, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cbd5': {'name': 'Electric Death Room', 'left': 17, 'top': 3, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cc27': {'name': 'Wrecked Ship Energy Tank Room', 'left': 14, 'top': 3, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cc6f': {'name': 'Basement', 'graphArea': 'WreckedShip', 'nearestAP': 'phantoonRoomOut', 'left': 10, 'top': 9, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cccb': {'name': 'Wrecked Ship Map Room', 'left': 9, 'top': 9, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cd13': {'name': 'Phantoon Room', 'left': 0, 'top': 0, 'vanillaArea': 'WreckedShip', 'variaArea': 'Phantoon'},
+    'cd5c': {'name': 'Sponge Bath', 'left': 13, 'top': 5, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cda8': {'name': 'Wrecked Ship West Super Room', 'left': 11, 'top': 7, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cdf1': {'name': 'Wrecked Ship East Super Room', 'left': 14, 'top': 7, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ce40': {'name': 'Gravity Suit Room', 'left': 6, 'top': 3, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ce8a': {'name': '[Wrecked Ship Save Room]', 'left': 13, 'top': 4, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ced2': {'name': '[Glass Tunnel Save Room]', 'left': 17, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cefb': {'name': 'Glass Tunnel', 'graphArea': 'RedBrinstar', 'nearestAP': 'glassTunnelTop', 'left': 16, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cf54': {'name': 'West Tunnel', 'left': 15, 'top': 16, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cf80': {'name': 'East Tunnel', 'graphArea': 'RedBrinstar', 'nearestAP': 'MULTI', 'screens': [['eastTunnelTopRight', 'eastTunnelTopRight', 'eastTunnelTopRight', 'eastTunnelTopRight'], ['eastTunnelRight', 'x', 'x', 'x']], 'left': 17, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cfc9': {'name': 'Main Street', 'graphArea': 'WestMaridia', 'nearestAP': 'mainStreetBottom', 'left': 0, 'top': 5, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd017': {'name': 'Fish Tank', 'left': 3, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd055': {'name': 'Mama Turtle Room', 'left': 7, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd08a': {'name': 'Crab Tunnel', 'left': 2, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd0b9': {'name': 'Mt. Everest', 'left': 2, 'top': 5, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd104': {'name': 'Red Fish Room', 'graphArea': 'WestMaridia', 'nearestAP': 'redFishRoomLeft', 'left': 2, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd13b': {'name': 'Watering Hole', 'left': 2, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd16d': {'name': 'Northwest Maridia Bug Room', 'left': 4, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd1a3': {'name': 'Crab Shaft', 'graphArea': 'WestMaridia', 'nearestAP': 'crabShaftRight', 'left': 8, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd1dd': {'name': 'Pseudo Plasma Spark Room', 'left': 8, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd21c': {'name': 'Crab Hole', 'graphArea': 'WestMaridia', 'nearestAP': 'crabHoleBottomLeft', 'left': 6, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd252': {'name': '[Tunnel to West Sand Hall]', 'left': -1, 'top': 19, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd27e': {'name': 'Plasma Tutorial Room', 'left': 8, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd2aa': {'name': 'Plasma Room', 'left': 9, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd2d9': {'name': 'Thread The Needle Room', 'left': 9, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd30b': {'name': 'Maridia Elevator Room', 'left': 16, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd340': {'name': 'Plasma Spark Room', 'left': 4, 'top': 5, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd387': {'name': 'Plasma Climb', 'left': 7, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd3b6': {'name': 'Maridia Map Room', 'left': 7, 'top': 13, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd3df': {'name': '[Maridia Elevator Save Room]', 'left': 17, 'top': 7, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd408': {'name': '[Vertical Tube]', 'left': 4, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd433': {'name': 'Bug Sand Hole', 'left': 8, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd461': {'name': 'West Sand Hall', 'left': 0, 'top': 19, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd48e': {'name': 'Oasis', 'left': 4, 'top': 18, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd4c2': {'name': 'East Sand Hall', 'left': 5, 'top': 19, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd4ef': {'name': 'West Sand Hole', 'left': 2, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd51e': {'name': 'East Sand Hole', 'left': 5, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd54d': {'name': '[West Sand Fall]', 'left': 3, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd57a': {'name': '[East Sand Fall]', 'left': 5, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd5a7': {'name': 'Aqueduct', 'graphArea': 'EastMaridia', 'nearestAP': 'aqueductTopLeft', 'left': 2, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd5ec': {'name': 'Butterfly Room', 'left': 8, 'top': 10, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd617': {'name': 'Botwoon Hallway', 'left': 2, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd646': {'name': 'Pants Room', 'left': 8, 'top': 16, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd69a': {'name': '[Pants Room West half]', 'left': 9, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd6d0': {'name': 'Spring Ball Room', 'left': 14, 'top': 18, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd6fd': {'name': 'Below Botwoon Energy Tank', 'left': 8, 'top': 13, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd72a': {'name': 'Colosseum', 'left': 16, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd765': {'name': '[Aqueduct Save Room]', 'left': 1, 'top': 14, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd78f': {'name': 'The Precious Room', 'graphArea': 'EastMaridia', 'nearestAP': 'draygonRoomOut', 'left': 23, 'top': 10, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd7e4': {'name': 'Botwoon Energy Tank Room', 'left': 8, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd81a': {'name': '[Colosseum Save Room]', 'left': 23, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd845': {'name': '[Halfie Climb Missile Station]', 'left': 20, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd86e': {'name': '[Bug Sand Fall]', 'left': 8, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd898': {'name': '[Botwoon Sand Fall]', 'left': 10, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd8c5': {'name': 'Shaktool Room', 'left': 10, 'top': 18, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd913': {'name': 'Halfie Climb Room', 'left': 15, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd95e': {'name': 'Botwoon Room', 'left': 6, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd9aa': {'name': 'Space Jump Room', 'left': 0, 'top': 1, 'vanillaArea': 'Maridia', 'variaArea': 'Draygon'},
+    'd9d4': {'name': '[Colosseum Energy Charge Room]', 'left': 24, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd9fe': {'name': 'Cactus Alley [West]', 'left': 9, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'da2b': {'name': 'Cactus Alley [East]', 'left': 10, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'da60': {'name': 'Draygon Room', 'left': 1, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'Draygon'},
+    'daae': {'name': 'Tourian First Room', 'left': 9, 'top': 1, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dae1': {'name': 'Metroid Room 1', 'left': 3, 'top': 4, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'db31': {'name': 'Metroid Room 2', 'left': 2, 'top': 4, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'db7d': {'name': 'Metroid Room 3', 'left': 3, 'top': 5, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dbcd': {'name': 'Metroid Room 4', 'left': 9, 'top': 5, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dc19': {'name': 'Blue Hopper Room', 'left': 8, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dc65': {'name': 'Dust Torizo Room', 'left': 6, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dcb1': {'name': 'Big Boy Room', 'left': 2, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dcff': {'name': 'Seaweed Room', 'left': 1, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dd2e': {'name': 'Tourian Recharge Room', 'left': 0, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dd58': {'name': 'Mother Brain Room', 'left': 2, 'top': 10, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'ddc4': {'name': 'Tourian Eye Door Room', 'left': 2, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'ddf3': {'name': 'Rinka Shaft', 'left': 6, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'de23': {'name': '[Mother Brain Save Room]', 'left': 5, 'top': 9, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'de4d': {'name': 'Tourian Escape Room 1', 'left': 0, 'top': 10, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'de7a': {'name': 'Tourian Escape Room 2', 'left': 0, 'top': 11, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dea7': {'name': 'Tourian Escape Room 3', 'left': 1, 'top': 11, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dede': {'name': 'Tourian Escape Room 4', 'left': 7, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'df1b': {'name': '[Tourian First Save Room]', 'left': 10, 'top': 4, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'df45': {'name': '[Ceres Elevator Room]', 'left': 12, 'top': 13, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'df8d': {'name': '[Ceres Jump Tutorial Room]', 'left': 13, 'top': 15, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'dfd7': {'name': '[Ceres Staircase Room]', 'left': 15, 'top': 15, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'e021': {'name': '[Ceres Dead Scientists Room]', 'left': 16, 'top': 16, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'e06b': {'name': '[Ceres Last Corridor]', 'left': 18, 'top': 16, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'e0b5': {'name': '[Ceres Ridley Room]', 'left': 20, 'top': 16, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+};
+
+rooms['mirror'] = {
+    '91f8': {'name': 'Landing Site', 'left': 6, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '92b3': {'name': 'Gauntlet Entrance', 'left': 15, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '92fd': {'name': 'Parlor and Alcatraz', 'left': 15, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '93aa': {'name': 'Crateria Power Bomb Room', 'left': 4, 'top': 1, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '93d5': {'name': '[Parlor Save Room]', 'left': 19, 'top': 6, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '93fe': {'name': 'West Ocean', 'graphArea': 'WreckedShip', 'nearestAP': 'westOceanLeft', 'left': 18, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '9461': {'name': 'Bowling Alley Path', 'left': 14, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '948c': {'name': 'Crateria Keyhunter Room', 'graphArea': 'Crateria', 'nearestAP': 'keyhunterRoomBottom', 'left': 2, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '94cc': {'name': '[Elevator to Maridia]', 'left': 8, 'top': 1, 'vanillaArea': 'Crateria', 'variaArea': 'EastMaridia'},
+    '94fd': {'name': 'East Ocean', 'left': 1, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '9552': {'name': 'Forgotten Highway Kago Room', 'left': 0, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '957d': {'name': 'Crab Maze', 'graphArea': 'WreckedShip', 'nearestAP': 'crabMazeLeft', 'left': 0, 'top': 8, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '95a8': {'name': '[Crab Maze to Elevator]', 'graphArea': 'EastMaridia', 'nearestAP': 'leCoudeRight', 'left': 8, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'EastMaridia'},
+    '95d4': {'name': 'Crateria Tube', 'left': 5, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '95ff': {'name': 'The Moat', 'graphArea': 'Crateria', 'nearestAP': 'moatRight', 'left': 0, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '962a': {'name': '[Elevator to Red Brinstar]', 'graphArea': 'RedBrinstar', 'nearestAP': 'redBrinstarElevator', 'left': 6, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'RedBrinstar'},
+    '965b': {'name': 'Gauntlet Energy Tank Room', 'left': 20, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '968f': {'name': '[West Ocean Geemer Corridor]', 'left': 13, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'WreckedShip'},
+    '96ba': {'name': 'Climb', 'left': 17, 'top': 9, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '975c': {'name': 'Pit Room [Old Mother Brain Room]', 'left': 15, 'top': 17, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '97b5': {'name': '[Elevator to Blue Brinstar]', 'left': 14, 'top': 17, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9804': {'name': 'Bomb Torizo Room', 'left': 12, 'top': 6, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9879': {'name': 'Flyway', 'left': 13, 'top': 6, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '98e2': {'name': 'Pre-Map Flyway', 'left': 15, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '990d': {'name': 'Terminator Room', 'left': 20, 'top': 4, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9938': {'name': '[Elevator to Green Brinstar]', 'graphArea': 'GreenPinkBrinstar', 'nearestAP': 'greenBrinstarElevator', 'left': 23, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'GreenBrinstar'},
+    '9969': {'name': 'Lower Mushrooms', 'graphArea': 'Crateria', 'nearestAP': 'lowerMushroomsLeft', 'left': 27, 'top': 8, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9994': {'name': 'Crateria Map Room', 'left': 14, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '99bd': {'name': 'Green Pirates Shaft', 'graphArea': 'Crateria', 'nearestAP': 'greenPiratesShaftBottomRight', 'left': 26, 'top': 2, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '99f9': {'name': 'Crateria Super Room', 'left': 13, 'top': 9, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9a44': {'name': 'Final Missile Bombway', 'left': 19, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9a90': {'name': 'The Final Missile', 'left': 21, 'top': 7, 'vanillaArea': 'Crateria', 'variaArea': 'Crateria'},
+    '9ad9': {'name': 'Green Brinstar Main Shaft [etecoon room]', 'left': 20, 'top': 2, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9b5b': {'name': 'Spore Spawn Super Room', 'left': 8, 'top': 3, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9b9d': {'name': 'Brinstar Pre-Map Room', 'left': 24, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9bc8': {'name': 'Early Supers Room', 'left': 20, 'top': 5, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c07': {'name': 'Brinstar Reserve Tank Room', 'left': 18, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c35': {'name': 'Brinstar Map Room', 'left': 27, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c5e': {'name': 'Green Brinstar Fireflea Room', 'left': 24, 'top': 8, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9c89': {'name': '[Green Brinstar Missile Station]', 'left': 27, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9cb3': {'name': 'Dachora Room', 'left': 16, 'top': 8, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9d19': {'name': 'Big Pink', 'left': 13, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9d9c': {'name': 'Spore Spawn Keyhunter Room', 'left': 10, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9dc7': {'name': 'Spore Spawn Room', 'left': 10, 'top': 3, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9e11': {'name': 'Pink Brinstar Power Bomb Room', 'left': 16, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9e52': {'name': 'Green Hill Zone', 'graphArea': 'GreenPinkBrinstar', 'nearestAP': 'greenHillZoneTopRight', 'left': 6, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9e9f': {'name': 'Morph Ball Room', 'graphArea': 'Crateria', 'nearestAP': 'morphBallRoomLeft', 'left': 12, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    '9f11': {'name': 'Construction Zone', 'left': 11, 'top': 29, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    '9f64': {'name': 'Blue Brinstar Energy Tank Room', 'left': 8, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    '9fba': {'name': 'Noob Bridge', 'graphArea': 'GreenPinkBrinstar', 'nearestAP': 'noobBridgeRight', 'left': 0, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    '9fe5': {'name': 'Green Brinstar Beetom Room', 'left': 24, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a011': {'name': 'Etecoon Energy Tank Room', 'left': 22, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a051': {'name': 'Etecoon Super Room', 'left': 27, 'top': 12, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a07b': {'name': '[Dachora Room Energy Charge Station]', 'left': 23, 'top': 14, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a0a4': {'name': 'Spore Spawn Farming Room', 'left': 10, 'top': 11, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a0d2': {'name': 'Waterway Energy Tank Room', 'left': 18, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a107': {'name': 'First Missile Room', 'left': 12, 'top': 30, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    'a130': {'name': 'Pink Brinstar Hopper Room', 'left': 12, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a15b': {'name': 'Hopper Energy Tank Room', 'left': 11, 'top': 10, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a184': {'name': '[Spore Spawn Save Room]', 'left': 17, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a1ad': {'name': 'Blue Brinstar Boulder Room', 'left': 9, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    'a1d8': {'name': 'Blue Brinstar Double Missile Room', 'left': 11, 'top': 27, 'vanillaArea': 'Brinstar', 'variaArea': 'Crateria'},
+    'a201': {'name': '[Green Brinstar Main Shaft Save Room]', 'left': 24, 'top': 7, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a22a': {'name': '[Etecoon Save Room]', 'left': 27, 'top': 13, 'vanillaArea': 'Brinstar', 'variaArea': 'GreenBrinstar'},
+    'a253': {'name': 'Red Tower', 'graphArea': 'RedBrinstar', 'nearestAP': 'redTowerTopLeft', 'left': 10, 'top': 7, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a293': {'name': 'Red Brinstar Fireflea Room', 'left': 11, 'top': 13, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a2ce': {'name': 'X-Ray Scope Room', 'left': 19, 'top': 13, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a2f7': {'name': 'Hellway', 'left': 7, 'top': 7, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a322': {'name': 'Caterpillar Room', 'graphArea': 'RedBrinstar', 'nearestAP': 'caterpillarRoomTopRight', 'left': 4, 'top': 2, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a37c': {'name': 'Beta Power Bomb Room', 'left': 7, 'top': 5, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a3ae': {'name': 'Alpha Power Bomb Room', 'left': 7, 'top': 9, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a3dd': {'name': 'Bat Room', 'left': 8, 'top': 16, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a408': {'name': 'Below Spazer', 'left': 6, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a447': {'name': 'Spazer Room', 'left': 5, 'top': 15, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a471': {'name': 'Warehouse Zeela Room', 'graphArea': 'Kraid', 'nearestAP': 'warehouseZeelaRoomLeft', 'left': 9, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a4b1': {'name': 'Warehouse Energy Tank Room', 'left': 11, 'top': 1, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a4da': {'name': 'Warehouse Keyhunter Room', 'left': 6, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a521': {'name': 'Baby Kraid Room', 'left': 2, 'top': 1, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a56b': {'name': 'Kraid Eye Door Room', 'graphArea': 'Kraid', 'nearestAP': 'kraidRoomOut', 'left': 0, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a59f': {'name': 'Kraid Room', 'left': 1, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'Kraid'},
+    'a5ed': {'name': 'Statues Hallway', 'graphArea': 'Tourian', 'nearestAP': 'goldenFour', 'left': 2, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'Tourian'},
+    'a618': {'name': '[Red Tower Energy Charge Station]', 'left': 11, 'top': 16, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a641': {'name': '[Kraid Recharge Station]', 'left': 0, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a66a': {'name': 'Statues Room', 'left': 1, 'top': 0, 'vanillaArea': 'Crateria', 'variaArea': 'Tourian'},
+    'a6a1': {'name': 'Warehouse Entrance', 'graphArea': 'Norfair', 'nearestAP': 'MULTI', 'screens': [['warehouseEntranceLeft', 'warehouseEntranceRight', 'warehouseEntranceRight'], ['warehouseEntranceLeft', 'warehouseEntranceRight', 'warehouseEntranceRight']], 'left': 25, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'UpperNorfair'},
+    'a6e2': {'name': 'Varia Suit Room', 'left': 0, 'top': 1, 'vanillaArea': 'Brinstar', 'variaArea': 'Kraid'},
+    'a70b': {'name': '[Kraid Save Room]', 'left': 5, 'top': 0, 'vanillaArea': 'Brinstar', 'variaArea': 'KraidLair'},
+    'a734': {'name': '[Caterpillar Save Room]', 'left': 5, 'top': 6, 'vanillaArea': 'Brinstar', 'variaArea': 'RedBrinstar'},
+    'a75d': {'name': 'Ice Beam Acid Room', 'left': 32, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a788': {'name': 'Cathedral', 'left': 21, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a7b3': {'name': 'Cathedral Entrance', 'left': 24, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a7de': {'name': 'Business Center', 'left': 27, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a815': {'name': 'Ice Beam Gate Room', 'left': 28, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a865': {'name': 'Ice Beam Tutorial Room', 'left': 32, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a890': {'name': 'Ice Beam Room', 'left': 32, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a8b9': {'name': 'Ice Beam Snake Room', 'left': 33, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a8f8': {'name': 'Crumble Shaft', 'left': 35, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a923': {'name': 'Crocomire Speedway', 'graphArea': 'Norfair', 'nearestAP': 'crocomireSpeedwayBottom', 'left': 22, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'a98d': {'name': 'Crocomire Room', 'graphArea': 'Crocomire', 'nearestAP': 'crocomireRoomTop', 'left': 0, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'a9e5': {'name': 'Hi Jump Boots Room', 'left': 30, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aa0e': {'name': 'Crocomire Escape', 'left': 23, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aa41': {'name': 'Hi Jump Energy Tank Room', 'left': 28, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aa82': {'name': 'Post Crocomire Farming Room', 'left': 8, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'aab5': {'name': '[Post Crocomire Save Room]', 'left': 7, 'top': 1, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'aade': {'name': 'Post Crocomire Power Bomb Room', 'left': 10, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab07': {'name': 'Post Crocomire Shaft', 'left': 9, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab3b': {'name': 'Post Crocomire Missile Room', 'left': 5, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab64': {'name': 'Grapple Tutorial Room 3', 'left': 10, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ab8f': {'name': 'Post Crocomire Jump Room', 'left': 8, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'abd2': {'name': 'Grapple Tutorial Room 2', 'left': 13, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ac00': {'name': 'Grapple Tutorial Room 1', 'left': 14, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ac2b': {'name': 'Grapple Beam Room', 'left': 16, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'Crocomire'},
+    'ac5a': {'name': 'Norfair Reserve Tank Room', 'left': 18, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ac83': {'name': 'Green Bubbles Missile Room', 'left': 16, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'acb3': {'name': 'Bubble Mountain', 'left': 14, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'acf0': {'name': 'Speed Booster Hall', 'left': 1, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ad1b': {'name': 'Speed Booster Room', 'left': 0, 'top': 4, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ad5e': {'name': 'Single Chamber', 'graphArea': 'Norfair', 'nearestAP': 'singleChamberTopRight', 'left': 8, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'adad': {'name': 'Double Chamber', 'left': 9, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'adde': {'name': 'Wave Beam Room', 'left': 8, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ae07': {'name': 'Spiky Platforms Tunnel', 'left': 9, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ae32': {'name': 'Volcano Room', 'left': 8, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'ae74': {'name': 'Kronic Boost Room', 'graphArea': 'Norfair', 'nearestAP': 'kronicBoostRoomBottomLeft', 'left': 11, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aeb4': {'name': 'Magdollite Tunnel', 'left': 12, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'aedf': {'name': 'Purple Shaft', 'left': 15, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'af14': {'name': 'Lava Dive Room', 'graphArea': 'LowerNorfair', 'nearestAP': 'lavaDiveRight', 'left': 12, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'af3f': {'name': '[Elevator to Lower Norfair]', 'left': 16, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'af72': {'name': 'Upper Norfair Farming Room', 'left': 16, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'afa3': {'name': 'Rising Tide', 'left': 16, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'afce': {'name': 'Acid Snakes Tunnel', 'left': 18, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'affb': {'name': 'Spiky Acid Snakes Tunnel', 'left': 13, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b026': {'name': '[Crocomire Recharge Room]', 'left': 17, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b051': {'name': 'Purple Farming Room', 'left': 14, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b07a': {'name': 'Bat Cave', 'left': 13, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b0b4': {'name': 'Norfair Map Room', 'left': 28, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b0dd': {'name': '[Bubble Mountain Save Room]', 'left': 16, 'top': 5, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b106': {'name': 'Frog Speedway', 'left': 18, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b139': {'name': 'Red Pirate Shaft', 'left': 18, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b167': {'name': '[Business Center Save Room]', 'left': 26, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b192': {'name': '[Crocomire Save Room]', 'left': 21, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'UpperNorfair'},
+    'b1bb': {'name': '[Elevator Save Room]', 'left': 17, 'top': 7, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b1e5': {'name': 'Acid Statue Room', 'left': 20, 'top': 10, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b236': {'name': 'Main Hall', 'left': 13, 'top': 8, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b283': {'name': 'Golden Torizo Room', 'left': 18, 'top': 12, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b2da': {'name': 'Fast Ripper Room', 'left': 13, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b305': {'name': '[Screw Attack Energy Charge Room]', 'left': 16, 'top': 12, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b32e': {'name': 'Ridley Room', 'left': 0, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'Ridley'},
+    'b37a': {'name': 'Lower Norfair Farming Room', 'graphArea': 'LowerNorfair', 'nearestAP': 'ridleyRoomOut', 'left': 11, 'top': 13, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b3a5': {'name': 'Fast Pillars Setup Room', 'left': 12, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b40a': {'name': 'Mickey Mouse Room', 'left': 8, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b457': {'name': 'Pillar Room', 'left': 8, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b482': {'name': 'Plowerhouse Room', 'left': 8, 'top': 13, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b4ad': {'name': 'The Worst Room In The Game', 'left': 7, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b4e5': {'name': 'Amphitheatre', 'left': 3, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b510': {'name': 'Lower Norfair Spring Ball Maze Room', 'left': 0, 'top': 2, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b55a': {'name': 'Lower Norfair Escape Power Bomb Room', 'left': 0, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b585': {'name': 'Red Keyhunter Shaft', 'left': 0, 'top': 6, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b5d5': {'name': 'Wasteland', 'left': 0, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b62b': {'name': 'Metal Pirates Room', 'left': 5, 'top': 13, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b656': {'name': 'Three Muskateers Room', 'graphArea': 'LowerNorfair', 'nearestAP': 'threeMuskateersRoomLeft', 'left': 5, 'top': 0, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b698': {'name': 'Ridley Tank Room', 'left': 1, 'top': 1, 'vanillaArea': 'Norfair', 'variaArea': 'Ridley'},
+    'b6c1': {'name': 'Screw Attack Room', 'left': 17, 'top': 11, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b6ee': {'name': 'Lower Norfair Fireflea Room', 'left': 0, 'top': 3, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'b741': {'name': '[Red Keyhunter Shaft Save Room]', 'left': 1, 'top': 9, 'vanillaArea': 'Norfair', 'variaArea': 'LowerNorfair'},
+    'c98e': {'name': 'Bowling Alley', 'left': 14, 'top': 1, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ca08': {'name': 'Wrecked Ship Entrance', 'left': 14, 'top': 4, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ca52': {'name': 'Attic', 'left': 11, 'top': 0, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'caae': {'name': 'Wrecked Ship East Missile Room', 'left': 8, 'top': 0, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'caf6': {'name': 'Wrecked Ship Main Shaft', 'left': 12, 'top': 1, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cb8b': {'name': 'Spiky Death Room', 'left': 9, 'top': 5, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cbd5': {'name': 'Electric Death Room', 'left': 8, 'top': 3, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cc27': {'name': 'Wrecked Ship Energy Tank Room', 'left': 9, 'top': 3, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cc6f': {'name': 'Basement', 'graphArea': 'WreckedShip', 'nearestAP': 'phantoonRoomOut', 'left': 11, 'top': 9, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cccb': {'name': 'Wrecked Ship Map Room', 'left': 16, 'top': 9, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cd13': {'name': 'Phantoon Room', 'left': 0, 'top': 0, 'vanillaArea': 'WreckedShip', 'variaArea': 'Phantoon'},
+    'cd5c': {'name': 'Sponge Bath', 'left': 11, 'top': 5, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cda8': {'name': 'Wrecked Ship West Super Room', 'left': 14, 'top': 7, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'cdf1': {'name': 'Wrecked Ship East Super Room', 'left': 8, 'top': 7, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ce40': {'name': 'Gravity Suit Room', 'left': 19, 'top': 3, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ce8a': {'name': '[Wrecked Ship Save Room]', 'left': 12, 'top': 4, 'vanillaArea': 'WreckedShip', 'variaArea': 'WreckedShip'},
+    'ced2': {'name': '[Glass Tunnel Save Room]', 'left': 3, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cefb': {'name': 'Glass Tunnel', 'graphArea': 'RedBrinstar', 'nearestAP': 'glassTunnelTop', 'left': 4, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cf54': {'name': 'West Tunnel', 'left': 5, 'top': 16, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cf80': {'name': 'East Tunnel', 'graphArea': 'RedBrinstar', 'nearestAP': 'MULTI', 'screens': [['eastTunnelTopRight', 'eastTunnelTopRight', 'eastTunnelTopRight', 'eastTunnelTopRight'], ['eastTunnelRight', 'x', 'x', 'x']], 'left': 0, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'RedBrinstar'},
+    'cfc9': {'name': 'Main Street', 'graphArea': 'WestMaridia', 'nearestAP': 'mainStreetBottom', 'left': 9, 'top': 5, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd017': {'name': 'Fish Tank', 'left': 5, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd055': {'name': 'Mama Turtle Room', 'left': 2, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd08a': {'name': 'Crab Tunnel', 'left': 6, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd0b9': {'name': 'Mt. Everest', 'left': 4, 'top': 5, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd104': {'name': 'Red Fish Room', 'graphArea': 'WestMaridia', 'nearestAP': 'redFishRoomLeft', 'left': 7, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd13b': {'name': 'Watering Hole', 'left': 8, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd16d': {'name': 'Northwest Maridia Bug Room', 'left': 4, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd1a3': {'name': 'Crab Shaft', 'graphArea': 'WestMaridia', 'nearestAP': 'crabShaftRight', 'left': 2, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd1dd': {'name': 'Pseudo Plasma Spark Room', 'left': 0, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd21c': {'name': 'Crab Hole', 'graphArea': 'WestMaridia', 'nearestAP': 'crabHoleBottomLeft', 'left': 5, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd252': {'name': '[Tunnel to West Sand Hall]', 'left': 25, 'top': 19, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd27e': {'name': 'Plasma Tutorial Room', 'left': 16, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd2aa': {'name': 'Plasma Room', 'left': 14, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd2d9': {'name': 'Thread The Needle Room', 'left': 9, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd30b': {'name': 'Maridia Elevator Room', 'left': 8, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd340': {'name': 'Plasma Spark Room', 'left': 17, 'top': 5, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd387': {'name': 'Plasma Climb', 'left': 17, 'top': 3, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd3b6': {'name': 'Maridia Map Room', 'left': 4, 'top': 13, 'vanillaArea': 'Maridia', 'variaArea': 'WestMaridia'},
+    'd3df': {'name': '[Maridia Elevator Save Room]', 'left': 7, 'top': 7, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd408': {'name': '[Vertical Tube]', 'left': 20, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd433': {'name': 'Bug Sand Hole', 'left': 16, 'top': 8, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd461': {'name': 'West Sand Hall', 'left': 21, 'top': 19, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd48e': {'name': 'Oasis', 'left': 20, 'top': 18, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd4c2': {'name': 'East Sand Hall', 'left': 17, 'top': 19, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd4ef': {'name': 'West Sand Hole', 'left': 21, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd51e': {'name': 'East Sand Hole', 'left': 18, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd54d': {'name': '[West Sand Fall]', 'left': 21, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd57a': {'name': '[East Sand Fall]', 'left': 19, 'top': 15, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd5a7': {'name': 'Aqueduct', 'graphArea': 'EastMaridia', 'nearestAP': 'aqueductTopLeft', 'left': 17, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd5ec': {'name': 'Butterfly Room', 'left': 16, 'top': 10, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd617': {'name': 'Botwoon Hallway', 'left': 19, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd646': {'name': 'Pants Room', 'left': 15, 'top': 16, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd69a': {'name': '[Pants Room West half]', 'left': 15, 'top': 17, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd6d0': {'name': 'Spring Ball Room', 'left': 9, 'top': 18, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd6fd': {'name': 'Below Botwoon Energy Tank', 'left': 13, 'top': 13, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd72a': {'name': 'Colosseum', 'left': 2, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd765': {'name': '[Aqueduct Save Room]', 'left': 23, 'top': 14, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd78f': {'name': 'The Precious Room', 'graphArea': 'EastMaridia', 'nearestAP': 'draygonRoomOut', 'left': 0, 'top': 10, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd7e4': {'name': 'Botwoon Energy Tank Room', 'left': 10, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd81a': {'name': '[Colosseum Save Room]', 'left': 1, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd845': {'name': '[Halfie Climb Missile Station]', 'left': 4, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd86e': {'name': '[Bug Sand Fall]', 'left': 16, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd898': {'name': '[Botwoon Sand Fall]', 'left': 13, 'top': 12, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd8c5': {'name': 'Shaktool Room', 'left': 11, 'top': 18, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd913': {'name': 'Halfie Climb Room', 'left': 5, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd95e': {'name': 'Botwoon Room', 'left': 17, 'top': 11, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd9aa': {'name': 'Space Jump Room', 'left': 1, 'top': 1, 'vanillaArea': 'Maridia', 'variaArea': 'Draygon'},
+    'd9d4': {'name': '[Colosseum Energy Charge Room]', 'left': 0, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'd9fe': {'name': 'Cactus Alley [West]', 'left': 15, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'da2b': {'name': 'Cactus Alley [East]', 'left': 10, 'top': 9, 'vanillaArea': 'Maridia', 'variaArea': 'EastMaridia'},
+    'da60': {'name': 'Draygon Room', 'left': -1, 'top': 0, 'vanillaArea': 'Maridia', 'variaArea': 'Draygon'},
+    'daae': {'name': 'Tourian First Room', 'left': 1, 'top': 1, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dae1': {'name': 'Metroid Room 1', 'left': 2, 'top': 4, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'db31': {'name': 'Metroid Room 2', 'left': 8, 'top': 4, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'db7d': {'name': 'Metroid Room 3', 'left': 2, 'top': 5, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dbcd': {'name': 'Metroid Room 4', 'left': 1, 'top': 5, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dc19': {'name': 'Blue Hopper Room', 'left': 1, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dc65': {'name': 'Dust Torizo Room', 'left': 3, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dcb1': {'name': 'Big Boy Room', 'left': 3, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dcff': {'name': 'Seaweed Room', 'left': 9, 'top': 7, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dd2e': {'name': 'Tourian Recharge Room', 'left': 10, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dd58': {'name': 'Mother Brain Room', 'left': 4, 'top': 10, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'ddc4': {'name': 'Tourian Eye Door Room', 'left': 5, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'ddf3': {'name': 'Rinka Shaft', 'left': 4, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'de23': {'name': '[Mother Brain Save Room]', 'left': 5, 'top': 9, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'de4d': {'name': 'Tourian Escape Room 1', 'left': 9, 'top': 10, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'de7a': {'name': 'Tourian Escape Room 2', 'left': 10, 'top': 11, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dea7': {'name': 'Tourian Escape Room 3', 'left': 4, 'top': 11, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'dede': {'name': 'Tourian Escape Room 4', 'left': 1, 'top': 8, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'df1b': {'name': '[Tourian First Save Room]', 'left': 0, 'top': 4, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+    'df45': {'name': '[Ceres Elevator Room]', 'left': 28, 'top': 13, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'df8d': {'name': '[Ceres Jump Tutorial Room]', 'left': 26, 'top': 15, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'dfd7': {'name': '[Ceres Staircase Room]', 'left': 25, 'top': 15, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'e021': {'name': '[Ceres Dead Scientists Room]', 'left': 23, 'top': 16, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'e06b': {'name': '[Ceres Last Corridor]', 'left': 21, 'top': 16, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'e0b5': {'name': '[Ceres Ridley Room]', 'left': 20, 'top': 16, 'vanillaArea': 'Ceres', 'variaArea': 'Ceres'},
+    'fd40': {'name': 'Mirrortroid Mother Brain Room', 'left': 8, 'top': 10, 'vanillaArea': 'Tourian', 'variaArea': 'Tourian'},
+};
+{{include 'solver_web/_autotracker.js'}}
+</script>
+
+<div class="fixed">
+  <div class="menu">
+    <table class="full menuTable">
+      <tr>
+        <td>{{=A("Home", _href=URL(f="home"), _class="menu")}}</td>
+        <td>{{=A("Presets", _href=URL(f="presets"), _class="menu")}}</td>
+        <td>{{=A("Randomizer", _href=URL(f="randomizer"), _class="menu")}}</td>
+        <td>{{=A("Solver", _href=URL(f="solver"), _class="menu")}}</td>
+        <td class="menu_selected">{{=A("Tracker", _href=URL(f="tracker"), _class="menu")}}</td>
+        <td>{{=A("Plandomizer", _href=URL(f="plando"), _class="menu")}}</td>
+        <td>{{=A("Plandository", _href=URL(f="plandorepo"), _class="menu")}}</td>
+        <td>{{=A("Customizer", _href=URL(f="customizer"), _class="menu")}}</td>
+        <td>{{=A("Statistics", _href=URL(f="extStats"), _class="menu")}}</td>
+        <td>{{=A("Information & Contact", _href=URL(f="infos"), _class="menu")}}</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="main">
+{{include 'solver_web/t_main.html'}}
+
+    <!-- auto tracker -->
+    <div class="auto-tracker">
+      <div id="titleAutoTracker">AUTO TRACKER</div>
+
+      <div class="auto-tracker__contents">
+        <div id="startStopAutoTracker">
+          <img id="startAutoTracker" src="/solver/static/images/ui/play.svg" alt="Start AutoTracker" onclick="startAutoTracker()" data-toggle="tooltip" title="Start the Auto Tracker" data-placement="bottom" data-container="body" data-html="true">
+          <img id="stopAutoTracker" src="/solver/static/images/ui/shut_down.svg" alt="Stop AutoTracker" style="display: none" onclick="stopAutoTracker()" data-toggle="tooltip" title="Stop the Auto Tracker" data-placement="bottom" data-container="body" data-html="true">
+        </div>
+
+        <div id="statusAutoTracker">
+          <img id="statusKO" src="/solver/static/images/ui/record_ko.svg" alt="statusKO" style="display: none" data-toggle="tooltip" title="AutoTracker status OK" data-placement="bottom" data-container="body" data-html="true">
+          <img id="statusOK" src="/solver/static/images/ui/record_ok.svg" alt="statusOK" style="display: none" data-toggle="tooltip" title="AutoTracker status KO" data-placement="bottom" data-container="body" data-html="true">
+          <img id="statusLoad" src="/solver/static/images/ui/record_load.svg" alt="statusLoad" style="display: none" data-toggle="tooltip" title="AutoTracker status Load" data-placement="bottom" data-container="body" data-html="true">
+          <img id="statusNA" src="/solver/static/images/ui/record.svg" alt="statusNA" data-toggle="tooltip" title="AutoTracker status NA" data-placement="bottom" data-container="body" data-html="true">
+        </div>
+        <div id="helpAutoTracker"><img src="/solver/static/images/ui/help.svg" alt="Help" onclick="startTheTour(event)" data-toggle="tooltip" title="Display the AutoTracker help" data-placement="bottom" data-container="body" data-html="true"></div>
+        <textarea id="logAutoTracker" disabled></textarea>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<div id="app"></div>
+{{ response.write(client_files['js'], escape=False) }}

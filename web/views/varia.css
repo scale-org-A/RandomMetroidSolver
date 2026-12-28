@@ -1,0 +1,709 @@
+.checked {
+    color: orange;
+}
+  a:link {color: SteelBlue;}
+  a:visited {color: gray;}
+  .web2py-menu-active {border: 2px solid gray;
+                       border-radius: 12px;}
+label {
+    font-weight: normal !important;
+}
+
+.check {
+    width: 1%;
+    white-space: nowrap;
+}
+.name {
+    width: 10%;
+    white-space: nowrap;
+}
+.diff {
+    width: 12%;
+    white-space: nowrap;
+}
+.logic {
+    width: 5%;
+}
+.desc {
+    width: 33%;
+}
+.rooms {
+    width: 33%;
+}
+.full {
+    width: 100%;
+}
+.threequarter {
+    width: 75%;
+}
+.half {
+    width: 50%;
+}
+.third {
+    width: 33%;
+}
+.quarter {
+    width: 25%;
+}
+.center {
+    text-align: center;
+}
+.right {
+    text-align: right;
+}
+.nopadding {
+    background: linear-gradient(to right, #ddd, #fff);
+    padding-left: 10px;
+    padding-right: 0px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    position: relative;
+    left: -0.2em;
+}
+.linethrough {
+    text-decoration: line-through;
+}
+
+.fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background-color: #ddd;
+    width: 100%;
+    z-index: 100;
+    border-bottom: 2px solid #666;
+}
+
+body {
+    padding-top: 0px;
+    min-width: 640px;
+}
+
+input, .none {
+}
+
+.fill {
+    width:100%;
+    padding-left:0px;
+    padding-right:0px;
+}
+
+.menuTable {
+    background-color: #333;
+    white-space: nowrap;
+}
+
+.menu {
+    width: 100%;
+    color: #eee;
+    text-align: center;
+}
+
+a.menu:link {
+    color: #eee;
+    font-weight: bold;
+}
+a.menu:visited {
+    color: #eee;
+    font-weight: bold;
+}
+
+.menu_selected {
+    background: linear-gradient(to right, #333, #5777bf, #5777bf, #333);
+    color: #eee;
+    text-align: center;
+    font-weight: bold;
+}
+
+a.menu_selected:link {
+    color: #eee;
+    font-weight: bold;
+}
+a.menu_selected:visited {
+    color: #eee;
+    font-weight: bold;
+}
+
+.filldropdown {
+    width:100%;
+    padding-left:0px;
+    padding-right:0px;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th {
+    padding-left: 5px;
+    padding-right: 5px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+}
+
+td {
+    padding-left: 5px;
+    padding-right: 5px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+
+    border-bottom: 1px solid #ddd;
+}
+
+h3, form {
+    margin: 0.1em;
+}
+
+h2 {
+    margin-top: 0.3em;
+    margin-bottom: 0.3em;
+}
+.paddingleft {
+    padding-left: 10px;
+}
+
+p {
+    margin: 0.5em;
+}
+
+/* https://www.w3schools.com/howto/howto_css_two_columns.asp */
+* {
+    box-sizing: border-box;
+}
+.column {
+    float: left;
+    width: 50%;
+    padding-left: 10px;
+}
+.columnThird {
+    float: left;
+    width: 33%;
+    padding-left: 10px;
+}
+.row:after {
+    content: "";
+    display: table;
+    clear: both;
+}
+@media (max-width: 975px) {
+    .column {
+        width: 100%;
+    }
+    .columnThird {
+        width: 100%;
+    }
+}
+.container-fluid {
+    padding-left: 0px;
+    padding-right: 0px;
+}
+.col-md-12 {
+    padding-left: 0px;
+    padding-right: 0px;
+}
+.btn {
+    padding: 0.2em 1.5em;
+}
+.popover.tour-tour {
+    display: flex !important;
+    flex-direction: column;
+    overflow-y: unset;
+}
+.popover.tour-tour .popover-content {
+    height: 100%;
+    overflow-y: auto;
+    text-align: left;
+}
+.popover.tour-tour h3 {
+    margin: 0 0 12px;
+}
+.popover.tour-tour hr {
+    margin: 20px 0;
+}
+.popover.tour-tour ul.browser-default li {
+    list-style-position: outside;
+    margin-left: 20px;
+}
+.popover-title {
+    text-align: center;
+}
+.popover-navigation {
+    box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+}
+.popover {
+    max-width: 350px;
+    max-height: 95vh;
+    overflow-y: scroll;
+    position: fixed;
+}
+.buttonBack {
+    background-color: lightblue;
+}
+.buttonRandom {
+    width: 40%;
+    padding-top: 1em;
+    padding-bottom: 1em;
+    font-size: 18px;
+    margin-left: 30%;
+    margin-right: 30%;
+    margin-top: 1em;
+}
+.square {
+    border-style: solid;
+}
+.center_img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    width: 80%;
+}
+.button_a {
+    background-position: 25% 75%;
+}
+.controller_container {
+    position: relative;
+}
+.controller_a {
+    position: absolute;
+    left: 69%;
+    top: 57%;
+    z-index: 2;
+}
+.controller_b {
+    position: absolute;
+    left: 64%;
+    top: 70%;
+    z-index: 2;
+}
+.controller_x {
+    position: absolute;
+    left: 63%;
+    top: 44%;
+    z-index: 2;
+}
+.controller_y {
+    position: absolute;
+    left: 58%;
+    top: 57%;
+    z-index: 2;
+}
+.controller_l {
+    position: absolute;
+    left: 32%;
+    top: 17%;
+    z-index: 2;
+}
+.controller_r {
+    position: absolute;
+    left: 62%;
+    top: 17%;
+    z-index: 2;
+}
+.controller_s {
+    position: absolute;
+    left: 42%;
+    top: 62%;
+    z-index: 2;
+}
+.controller_moonwalk {
+    position: absolute;
+    left: 46%;
+    top: 40%;
+    z-index: 2;
+    border: 1px solid #ccc;
+    background-color: #f1f1f1;
+    padding: 0.5%;
+}
+.presetform {
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+}
+/* Style the tab */
+.tab {
+    overflow: hidden;
+    border: 1px solid #ccc;
+    background-color: #f1f1f1;
+}
+
+/* Style the buttons that are used to open the tab content */
+.tab button {
+    background-color: inherit;
+    color: #000;
+    float: left;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    transition: 0.3s;
+}
+
+/* Change background color of buttons on hover */
+.tab button:hover {
+    background-color: #ddd;
+    color: #000;
+}
+
+/* Create an active/current tablink class */
+.tab button.active {
+    background-color: #ccc;
+    color: #000;
+}
+
+/* Style the tab content */
+.tabcontent {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    border-top: none;
+    margin-bottom: 1em;
+}
+.tabcontent {
+    animation: fadeEffect 1s; /* Fading effect takes 1 second */
+}
+
+/* Go from zero to full opacity */
+@keyframes fadeEffect {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+.grey {
+    background-color: #f1f1f1;
+}
+.locName {
+    width: 25%;
+}
+.area {
+    width: 10%;
+}
+.subarea {
+    width: 15%;
+}
+.item {
+    width: 5%;
+}
+.difficulty {
+    width: 5%;
+}
+.knowsUsed {
+    width: 20%;
+}
+.itemsUsed {
+    width: 20%;
+}
+.small {
+    padding: 0;
+    margin: 0;
+}
+.dice_rotate {
+    transform: rotate(30deg);
+    font-size: 150%;
+    display: inline-block;
+    margin: 0.1em;
+}
+
+
+.random {
+    overflow: hidden;
+    border: 1px solid #ccc;
+    background-color: #f1f1f1;
+}
+.random button {
+    background-color: inherit;
+    color: #000;
+    float: left;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 0.1em 0.1em;
+    transition: 0.3s;
+}
+.random button:hover {
+    background-color: #ddd;
+    color: #000;
+}
+.random button:focus {
+    background-color: inherit;
+    color: #000;
+}
+.random button.active {
+    background-color: #ccc;
+    color: #000;
+}
+.main-container {
+    margin-top: 0px;
+}
+.main {
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+    padding-bottom: 5em;
+    margin-top: 2em;
+    position: relative;
+}
+body {
+    margin-bottom: 0px;
+}
+
+/* Style the tab */
+.tab {
+    overflow: hidden;
+    border: 1px solid #ccc;
+    background-color: #f1f1f1;
+}
+
+/* Style the buttons that are used to open the tab content */
+.tab button {
+    background-color: inherit;
+    color: #000;
+    float: left;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 1.2em 0.25em;
+    transition: 0.3s;
+}
+
+/* Change background color of buttons on hover */
+.tab button:hover {
+    background-color: #ddd;
+    color: #000;
+}
+
+/* Create an active/current tablink class */
+.tab button.active {
+    background-color: #ccc;
+    color: #000;
+}
+
+/* Style the tab content */
+.tabcontent {
+    padding: 0.5em 0.5em;
+    border: 1px solid #ccc;
+    border-top: none;
+}
+.tabcontent {
+    animation: fadeEffect 1s; /* Fading effect takes 1 second */
+}
+
+/* Go from zero to full opacity */
+@keyframes fadeEffect {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+.disabledText {
+    color: grey;
+    font-style: italic;
+}
+.hidden {
+    display: none;
+}
+.patch-selector__cards {
+    --p-image-width: 200px;
+    --p-gap: 12px;
+    --p-padding: 8px;
+    --p-border: 1px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.patch-card {
+    background: white;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+    width: calc(var(--p-image-width) + 2px);
+}
+
+.patch-card a {
+    text-decoration: underline;
+}
+
+.patch-card.-width-2 {
+    width: calc(2 * var(--p-image-width) + 2px);
+}
+
+.patch-card__images {
+    display: flex;
+    justify-content: center;
+}
+
+.patch-card__images img {
+    width: var(--p-image-width);
+}
+
+.patch-card__image.-on,
+.patch-card__wrapper.-patch-on .patch-card__image.-off {
+    display: block;
+}
+
+.patch-card__image.-off,
+.patch-card__wrapper.-patch-on .patch-card__image.-on {
+    display: none;
+}
+
+.patch-card__content {
+    padding: 8px;
+}
+
+.flex-row {
+    align-items: center;
+    display: flex;
+    gap: 32px;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.flex-row .switchery {
+    min-width: 35px;
+}
+
+.gap-2 {
+    gap: 8px;
+}
+
+.flex-grow {
+    flex-grow: 1;
+}
+
+.preset-select-div {
+  min-width: 50%;
+}
+
+.flex-row__text {
+    text-wrap: nowrap;
+    width: 200px;
+}
+.vue-app .btn {
+    font-size: 12px;
+    text-transform: unset;
+}
+.vue-app .btn-xs {
+    line-height: 1;
+    padding: 4px 5px;
+    margin: 0;
+}
+.btn-group > .btn {
+    border-radius: 5px;
+    margin-right: 0;
+    padding: 0.2 1em;
+}
+
+.btn-group > .btn:focus {
+    outline: 0;
+}
+
+.faux-link {
+    color: SteelBlue;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: normal;
+    text-decoration: underline;
+}
+
+.btn .fa {
+    display: inline-block;
+    text-align: center;
+    width: 1em;
+}
+
+.bootstrap-modal .modal {
+    display: flex;
+}
+.bootstrap-modal [type=checkbox] {
+    cursor: pointer;
+}
+.bootstrap-modal .modal-dialog {
+    width: unset;
+}
+.bootstrap-modal .modal-content {
+    background: #fafafa;
+    max-width: calc(100vw - 120px);
+}
+.bootstrap-modal .modal-header {
+    position: relative;
+}
+.bootstrap-modal .modal-body {
+    max-height: calc(100vh - 2 * 30px - 60px - 60px); /* screen - margin - header - footer */
+    overflow: auto;
+}
+.bootstrap-modal .close {
+    color: #000;
+    cursor: pointer;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    filter: alpha(opacity=20);
+    opacity: .2;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    text-shadow: 0 1px 0 #fff;
+    transform: translate(0, -50%);
+}
+.bootstrap-modal .-partial [type=checkbox] {
+    filter: grayscale(1);
+    opacity: 0.5;
+}
+.objective-help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+}
+.objective-help .smv-objective {
+    font-size: 24px
+}
+.objective-help__list {
+    display: flex;
+    gap: 16px;
+}
+.objective-help__item {
+    align-items: center;
+    display: flex;
+    height: 29px;
+    gap: 8px;
+}
+.bootstrap-modal .modal-footer__text {
+    padding-right: 8px;
+}
+.bootstrap-modal .modal-footer .alert {
+    float: left;
+    margin-bottom: 0;
+    padding: 5px 10px;
+}
+.vue-app .button-list {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+}
+#objectivePortal ._flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+}
+.vue-app .btn-xs {
+
+}
+#objectivePortal .btn-danger { order: 1 }
+#objectivePortal .btn-warning { order: 2 }
+#objectivePortal .btn-primary { order: 3 }
+#objectivePortal .btn-success { order: 4 }
+#objectivePortal .btn-info { order: 5 }
+#objectivePortal .btn-default { order: 6 }
+#objectivePortal .faux-link { order: 7; }
+
+/* readonly mode */
+#seedInfoVisibility .patch-toggler .btn {
+    pointer-events: none;
+}
+
+.false-half-td {
+  display: flex;
+  justify-content:
+    space-between;
+  gap: 20px;
+  align-items: center;
+}
